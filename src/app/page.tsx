@@ -43,8 +43,7 @@ export default function HomePage() {
           Markboard
         </p>
         <h1 className="mt-5 max-w-2xl animate-[fadeUp_0.8s_ease_0.08s_both] text-xl font-medium leading-snug text-foreground sm:text-2xl">
-          Seus favoritos do Chrome, organizados em um kanban — sem duplicar nada
-          em outro banco.
+          Seus favoritos do Chrome, organizados em um kanban
         </h1>
         <p className="mt-4 max-w-xl animate-[fadeUp_0.85s_ease_0.14s_both] text-base text-muted-foreground">
           A extensão lê e escreve em{" "}
