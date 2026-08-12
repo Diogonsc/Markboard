@@ -76,12 +76,25 @@ export default function HomePage() {
           className="mt-14 animate-[fadeUp_1s_ease_0.28s_both] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_60px_rgba(20,32,27,0.08)]"
         >
           <div className="flex gap-2 border-b border-border bg-muted px-4 py-3">
-            {["Trabalho", "Pessoal", "Estudos"].map((name) => (
+            {[
+              { name: "Trabalho", color: "#1A7A5C" },
+              { name: "Pessoal", color: "#2B6CB0" },
+              { name: "Estudos", color: "#B45309" },
+              { name: "Outros", color: "#64748B" },
+            ].map(({ name, color }) => (
               <div
                 key={name}
                 className="min-w-[120px] flex-1 rounded-lg bg-card p-2"
               >
-                <div className="mb-2 h-2 w-12 rounded bg-primary/30" />
+                <div className="mb-2 flex min-w-0 items-center gap-2">
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ background: color }}
+                  />
+                  <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+                    {name}
+                  </span>
+                </div>
                 <div className="space-y-1.5">
                   <div className="h-8 rounded-md bg-background" />
                   <div className="h-8 rounded-md bg-background" />
