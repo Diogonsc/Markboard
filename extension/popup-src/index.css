@@ -1,0 +1,13 @@
+@import "../../src/app/globals.css";
+
+html,
+body {
+  margin: 0;
+  width: 340px;
+  min-height: 420px;
+  background: linear-gradient(165deg, #e8f0ec 0%, #f7faf8 45%, #eef2f0 100%);
+}
+
+#root {
+  min-height: 420px;
+}

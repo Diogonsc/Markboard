@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Markboard
 
-## Getting Started
+Organizador kanban dos favoritos do Chrome. A extensão lê/escreve `chrome.bookmarks`; o web app Next.js gerencia colunas e ordem. Metadados ficam em `chrome.storage.local` + IndexedDB — sem duplicar bookmarks em banco externo.
 
-First, run the development server:
+## Setup local
 
 ```bash
+npm install
+cp .env.example .env.local
+# preencha NEXT_PUBLIC_EXTENSION_ID após carregar a extensão
+npm run extension:prepare
+npm run build:extension
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Em `chrome://extensions`, carregue a pasta `extension/`
+2. Copie o ID → `.env.local` (`NEXT_PUBLIC_EXTENSION_ID`)
+3. Reinicie o `npm run dev`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy produção (hoje)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Web app (Vercel)
 
-## Learn More
+Variáveis:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_APP_URL=https://SEU-APP.vercel.app
+NEXT_PUBLIC_EXTENSION_ID=<id-da-store>
+# opcional, depois de publicar:
+# NEXT_PUBLIC_CHROME_STORE_URL=https://chromewebstore.google.com/detail/...
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 2. Extensão (Chrome Web Store)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# com a URL pública já definida no .env.local:
+NEXT_PUBLIC_APP_URL=https://SEU-APP.vercel.app
+VITE_APP_URL=https://SEU-APP.vercel.app
 
-## Deploy on Vercel
+npm run extension:prod
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Isso gera `dist-extension/markboard-extension.zip` (só `manifest`, `background.js`, `icons`, `popup`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ordem recomendada:
+
+1. Deploy do site na Vercel (pode usar um ID temporário)
+2. `npm run extension:prod` com a URL real
+3. Upload do zip na Store → copiar Extension ID
+4. Atualizar `NEXT_PUBLIC_EXTENSION_ID` na Vercel → redeploy
+5. Colar a URL de `/privacy` no formulário da Store
+6. Screenshots + justificativa de permissões → Submit
+
+## Scripts
+
+| Script | Função |
+|--------|--------|
+| `npm run extension:prepare` | Gera `manifest.json` (dev + origem do `.env`) |
+| `npm run build:extension` | Build do popup React/shadcn |
+| `npm run extension:prod` | Manifest só produção + build + zip limpo |
+
+## Privacidade
+
+Página pública: `/privacy`
+
+## Stack
+
+Next.js 16 · React 19 · Tailwind 4 · shadcn/ui · @dnd-kit · Dexie · Framer Motion · Chrome MV3
