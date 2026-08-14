@@ -1,4 +1,4 @@
 {
-  "appUrl": "http://localhost:3001",
-  "boardUrl": "http://localhost:3001/board"
+  "appUrl": "https://markboard-beta.vercel.app",
+  "boardUrl": "https://markboard-beta.vercel.app/board"
 }

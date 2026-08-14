@@ -126,9 +126,14 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">7. Contato</h2>
           <p className="text-muted-foreground">
-            Dúvidas sobre privacidade: abra uma issue no repositório do projeto
-            ou contate o mantenedor pelo canal indicado na Chrome Web Store /
-            página do produto.
+            Dúvidas sobre privacidade: use a{" "}
+            <Link
+              href="/contato"
+              className="font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              página de contato
+            </Link>
+            .
           </p>
         </section>
       </div>

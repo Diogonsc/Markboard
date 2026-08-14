@@ -13,12 +13,20 @@ export default function BoardPage() {
           >
             Markboard
           </Link>
-          <Link
-            href="/privacy"
-            className="text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            Privacidade
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/contato"
+              className="text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              Contato
+            </Link>
+            <Link
+              href="/privacy"
+              className="text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              Privacidade
+            </Link>
+          </div>
         </div>
       </nav>
 

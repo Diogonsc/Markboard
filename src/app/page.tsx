@@ -27,6 +27,12 @@ export default function HomePage() {
         </span>
         <div className="flex items-center gap-2">
           <Link
+            href="/contato"
+            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+          >
+            Contato
+          </Link>
+          <Link
             href="/privacy"
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
           >
@@ -149,6 +155,13 @@ export default function HomePage() {
               className="font-semibold text-primary underline-offset-2 hover:underline"
             >
               política de privacidade
+            </Link>{" "}
+            ou fale com a gente em{" "}
+            <Link
+              href="/contato"
+              className="font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              contato
             </Link>
             .
           </p>
