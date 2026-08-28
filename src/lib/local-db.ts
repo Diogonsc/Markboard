@@ -90,3 +90,17 @@ export async function updateLocalColumns(
     await db.columns.bulkPut(columns);
   });
 }
+
+export async function addLocalBookmark(
+  bookmark: NativeBookmark,
+  meta: BookmarkMetadata,
+): Promise<void> {
+  await db.transaction("rw", db.bookmarks, db.metadata, async () => {
+    await db.bookmarks.put(bookmark);
+    await db.metadata.put(meta);
+  });
+}
+
+export async function addLocalColumn(column: KanbanColumn): Promise<void> {
+  await db.columns.put(column);
+}

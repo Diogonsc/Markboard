@@ -10,14 +10,17 @@ import {
   setBookmarkMetadata,
 } from "@/lib/extension-bridge";
 import {
+  addLocalBookmark,
   loadSnapshot,
   removeLocalBookmark,
   saveSnapshot,
+  updateLocalColumns,
   updateLocalMetadata,
 } from "@/lib/local-db";
 import {
   buildDefaultMetadata,
   cardsByColumn,
+  DEFAULT_LOCAL_COLUMNS,
   sortColumns,
   toBoardCards,
 } from "@/lib/board-utils";
@@ -26,6 +29,7 @@ import type {
   BoardSnapshot,
   BookmarkMetadata,
   KanbanColumn,
+  NativeBookmark,
 } from "@/lib/types";
 
 export type ConnectionState =
@@ -56,6 +60,8 @@ interface UseBoardResult {
     cardId: string,
     patch: Partial<BookmarkMetadata>,
   ) => Promise<void>;
+  addCard: (title: string, url: string, columnId: string) => Promise<void>;
+  addColumn: (name: string) => Promise<void>;
 }
 
 function applySnapshot(snapshot: BoardSnapshot) {
@@ -84,11 +90,20 @@ export function useBoard(): UseBoardResult {
     return false;
   }, []);
 
+  const ensureLocalColumns = useCallback(async () => {
+    const next = sortColumns(DEFAULT_LOCAL_COLUMNS);
+    await updateLocalColumns(next);
+    setColumns(next);
+  }, []);
+
   const refresh = useCallback(async () => {
     setError(null);
 
     if (!isExtensionConfigured()) {
       const hasCache = await hydrateFromCache();
+      if (!hasCache) {
+        await ensureLocalColumns();
+      }
       setConnection(hasCache ? "offline-cache" : "missing-config");
       setLoading(false);
       return;
@@ -97,6 +112,9 @@ export function useBoard(): UseBoardResult {
     const ping = await pingExtension();
     if (!ping.ok) {
       const hasCache = await hydrateFromCache();
+      if (!hasCache) {
+        await ensureLocalColumns();
+      }
       setError(ping.error || null);
       setConnection(hasCache ? "offline-cache" : "missing-extension");
       setLoading(false);
@@ -122,7 +140,7 @@ export function useBoard(): UseBoardResult {
     } finally {
       setLoading(false);
     }
-  }, [hydrateFromCache]);
+  }, [ensureLocalColumns, hydrateFromCache]);
 
   useEffect(() => {
     let cancelled = false;
@@ -248,6 +266,51 @@ export function useBoard(): UseBoardResult {
     [cards, persistMeta],
   );
 
+  const addCard = useCallback(
+    async (title: string, url: string, columnId: string) => {
+      const trimmedTitle = title.trim();
+      const trimmedUrl = url.trim();
+      if (!trimmedTitle || !trimmedUrl) return;
+
+      const id =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      const bookmark: NativeBookmark = {
+        id,
+        title: trimmedTitle,
+        url: trimmedUrl,
+        dateAdded: Date.now(),
+        parentId: "local",
+      };
+      const position = cards.filter((c) => c.metadata.columnId === columnId)
+        .length;
+      const metadata = buildDefaultMetadata(id, columnId, position);
+
+      await addLocalBookmark(bookmark, metadata);
+      setCards((prev) => [...prev, { ...bookmark, metadata }]);
+    },
+    [cards],
+  );
+
+  const addColumn = useCallback(
+    async (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+
+      const column: KanbanColumn = {
+        id: `col-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: trimmed,
+        position: columns.length,
+      };
+      const next = sortColumns([...columns, column]);
+      await updateLocalColumns(next);
+      setColumns(next);
+    },
+    [columns],
+  );
+
   return {
     columns,
     cards,
@@ -262,5 +325,7 @@ export function useBoard(): UseBoardResult {
     moveCard,
     deleteCard,
     updateCardMeta,
+    addCard,
+    addColumn,
   };
 }

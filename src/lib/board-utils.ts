@@ -3,6 +3,12 @@ import { isSafeHttpUrl } from "./url-safety";
 
 const FALLBACK_COLUMN = "trabalho";
 
+export const DEFAULT_LOCAL_COLUMNS: KanbanColumn[] = [
+  { id: "trabalho", name: "Trabalho", position: 0, color: "#2f6f4f" },
+  { id: "estudo", name: "Estudo", position: 1, color: "#b08900" },
+  { id: "pessoal", name: "Pessoal", position: 2, color: "#5b5bd6" },
+];
+
 export function buildDefaultMetadata(
   bookmarkId: string,
   columnId = FALLBACK_COLUMN,

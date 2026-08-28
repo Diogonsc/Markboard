@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { RefreshCwIcon, SearchIcon } from "lucide-react";
 import { ExtensionBanner } from "./ExtensionBanner";
 import { KanbanBoard } from "./KanbanBoard";
+import { AddCardForm } from "./AddCardForm";
 import { useBoard } from "@/hooks/useBoard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ export function BoardApp() {
     deleteCard,
     filteredCards,
     cards,
+    addCard,
   } = useBoard();
 
   useEffect(() => {
@@ -106,6 +108,7 @@ export function BoardApp() {
         </div>
       ) : (
         <div className="min-h-0 flex-1">
+          <AddCardForm columns={columns} onAdd={addCard} />
           <KanbanBoard
             columns={columns}
             getColumnCards={getColumnCards}
